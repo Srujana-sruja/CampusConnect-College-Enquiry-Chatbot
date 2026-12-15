@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2457d6">
+  <meta name="description" content="College enquiry chatbot - admissions, courses, fees and campus information.">
+  <title>CampusConnect | College Enquiry</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="CampusConnect home">
+      <span class="brand-mark">CC</span>
+      <span><strong>CampusConnect</strong><small>College Enquiry Assistant</small></span>
+    </a>
+    <div class="header-actions">
+      <span id="connectionStatus" class="status online"><i></i> Online</span>
+      <button id="notificationBtn" class="icon-btn" type="button" title="Update notifications" aria-label="Update notifications">🔔<span id="notifBadge" class="badge" hidden>0</span></button>
+      <span id="userChip" class="user-chip" hidden>
+        <span class="user-avatar" id="userAvatar">S</span>
+        <span class="user-meta"><strong id="userName"></strong><small id="userRole"></small></span>
+        <button id="signOutBtn" class="ghost-btn small" type="button">Sign out</button>
+      </span>
+      <button id="installBtn" class="install-btn" type="button" hidden>↓ Install app</button>
+    </div>
+  </header>
+
+  <div id="offlineBar" class="offline-bar" hidden>
+    You are offline. The chatbot and your updates still work. Updates send when you are back online.
+  </div>
+
+  <main class="page">
+    <!-- Sign in / Sign up -->
+    <section id="authScreen" class="auth-wrap" hidden>
+      <div class="auth-card">
+        <div class="auth-intro">
+          <span class="brand-mark">CC</span>
+          <h1>Welcome to CampusConnect</h1>
+          <p>Sign in or create an account to use the college assistant.</p>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button type="button" class="active" data-auth-tab="signin" role="tab">Sign in</button>
+          <button type="button" data-auth-tab="signup" role="tab">Sign up</button>
+        </div>
+
+        <form id="signinForm" class="auth-form" novalidate>
+          <label>Role
+            <select id="signinRole">
+              <option value="student">Student</option>
+              <option value="administrator">Administrator</option>
+            </select>
+          </label>
+          <label><span id="signinIdLabel">Email</span>
+            <input id="signinId" type="text" autocomplete="username" placeholder="you@college.edu">
+          </label>
+          <div class="field"><span>Password</span>
+            <div class="pass-wrap">
+              <input id="signinPassword" type="password" autocomplete="current-password" placeholder="Your password">
+              <button class="pass-toggle" type="button" data-toggle-password="signinPassword" aria-label="Show password" aria-pressed="false" title="Show password">👁</button>
+            </div>
+          </div>
+          <p id="signinError" class="field-error" role="alert"></p>
+          <button class="primary-btn" type="submit">Sign in</button>
+          <p class="auth-note">Students use their email. Administrators use the office username and password.</p>
+        </form>
+
+        <form id="signupForm" class="auth-form" hidden novalidate>
+          <label>Role
+            <select id="signupRole">
+              <option value="student">Student</option>
+              <option value="administrator">Administrator</option>
+            </select>
+          </label>
+          <label>Full name
+            <input id="signupName" type="text" autocomplete="name" placeholder="Your name">
+          </label>
+          <label>Email
+            <input id="signupEmail" type="email" autocomplete="email" placeholder="you@college.edu">
+            <small id="signupEmailError" class="field-error" role="alert"></small>
+          </label>
+          <div class="field"><span>Password</span>
+            <div class="pass-wrap">
+              <input id="signupPassword" type="password" autocomplete="new-password" placeholder="Create a password">
+              <button class="pass-toggle" type="button" data-toggle-password="signupPassword" aria-label="Show password" aria-pressed="false" title="Show password">👁</button>
+            </div>
+            <small id="passwordHint" class="hint">At least 8 characters, with a letter and a number.</small>
+          </div>
+          <div class="field"><span>Confirm password</span>
+            <div class="pass-wrap">
+              <input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Repeat the password">
+              <button class="pass-toggle" type="button" data-toggle-password="signupConfirm" aria-label="Show password" aria-pressed="false" title="Show password">👁</button>
+            </div>
+          </div>
+          <p id="signupError" class="field-error" role="alert"></p>
+          <button class="primary-btn" type="submit">Create account</button>
+          <p class="auth-note" id="signupNote">Students create their own account. Administrator signup needs the office password.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main app -->
+    <section id="appScreen" hidden>
+      <div class="intro">
+        <div class="eyebrow">YOUR CAMPUS, ONE CHAT AWAY</div>
+        <h1>How can we help<br><span>you today?</span></h1>
+        <p>Ask us about admissions, courses, fees, facilities and more.</p>
+        <div class="intro-pills"><span>● Quick answers</span><span>● Available offline</span><span>● Easy to use</span></div>
+      </div>
+
+      <section class="chat-card" aria-label="College enquiry chatbot">
+        <div class="chat-heading">
+          <div class="bot-avatar">CC</div>
+          <div><strong>College Assistant</strong><small><span class="live-dot"></span> Usually replies instantly</small></div>
+        </div>
+        <div class="quick-area">
+          <span class="quick-label">POPULAR QUESTIONS</span>
+          <div class="quick-buttons">
+            <button data-question="What courses do you offer?">Courses</button>
+            <button data-question="How can I apply for admission?">Admissions</button>
+            <button data-question="What are the fees?">Fees</button>
+            <button data-question="What facilities are available?">Facilities</button>
+          </div>
+        </div>
+        <div id="chatMessages" class="messages" aria-live="polite">
+          <div class="message-row bot-row">
+            <div class="mini-avatar">CC</div>
+            <div class="bubble-wrap"><div class="sender">College Assistant</div><div class="bubble">Hello! 👋 Welcome to CampusConnect. I can help you with college enquiries. What would you like to know?</div><time>Just now</time></div>
+          </div>
+        </div>
+        <form id="chatForm" class="composer">
+          <input id="messageInput" type="text" placeholder="Type your question here..." autocomplete="off" aria-label="Type your question">
+          <button type="submit" aria-label="Send message">➤</button>
+        </form>
+        <div class="chat-foot">CampusConnect may provide sample information. Please confirm official details with the college office.</div>
+      </section>
+
+      <section class="info-strip">
+        <div><span class="info-icon">⌖</span><span><strong>Need personal help?</strong><small>Contact the college office for verified information.</small></span></div>
+        <a href="mailto:admissions@example.edu">Email office ↗</a>
+      </section>
+
+      <!-- Administrator: student account management -->
+      <section id="adminPanel" class="admin-panel" hidden aria-label="Student account management">
+        <div class="admin-card">
+          <div class="admin-head">
+            <div><strong>Student accounts</strong><small>Create, update or delete student logins.</small></div>
+            <span id="studentCount" class="admin-count">0 students</span>
+          </div>
+          <form id="studentForm" class="auth-form admin-form" novalidate>
+            <label>Full name
+              <input id="studentName" type="text" autocomplete="off" placeholder="Student name">
+            </label>
+            <label>Email
+              <input id="studentEmail" type="email" autocomplete="off" placeholder="student@college.edu">
+              <small id="studentEmailError" class="field-error" role="alert"></small>
+            </label>
+            <div class="field"><span>Password</span>
+              <div class="pass-wrap">
+                <input id="studentPassword" type="password" autocomplete="new-password" placeholder="Set a password">
+                <button class="pass-toggle" type="button" data-toggle-password="studentPassword" aria-label="Show password" aria-pressed="false" title="Show password">👁</button>
+              </div>
+              <small id="studentPasswordHint" class="hint">At least 8 characters, with a letter and a number.</small>
+            </div>
+            <p id="studentError" class="field-error" role="alert"></p>
+            <div class="admin-actions">
+              <button id="studentSaveBtn" class="primary-btn" type="submit">Add student</button>
+              <button id="studentCancelBtn" class="ghost-btn" type="button" hidden>Cancel edit</button>
+            </div>
+          </form>
+          <ul id="studentList" class="student-list"></ul>
+        </div>
+      </section>
+
+      <footer>© 2026 CampusConnect · College Enquiry PWA</footer>
+    </section>
+  </main>
+
+  <!-- Update notification panel -->
+  <aside id="notifPanel" class="notif-panel" hidden aria-label="Update notifications">
+    <div class="notif-head">
+      <strong>Update notifications</strong>
+      <button id="notifClose" class="icon-btn small" type="button" aria-label="Close notifications">✕</button>
+    </div>
+    <p class="notif-sub">Each process adds an update for your registered email. Updates made offline send when the network returns.</p>
+    <button id="enableNotificationsBtn" class="primary-btn slim" type="button">Enable browser notifications</button>
+    <ul id="notifList" class="notif-list"></ul>
+  </aside>
+
+  <!-- Download / install ask -->
+  <div id="installModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <div class="modal-icon">CC</div>
+      <h2 id="installTitle">Download CampusConnect</h2>
+      <p>Install the app on this device. The chatbot, sign in and updates then work without a network.</p>
+      <div class="modal-actions">
+        <button id="modalInstallBtn" class="primary-btn" type="button">Download app</button>
+        <button id="modalLaterBtn" class="ghost-btn" type="button">Use in browser</button>
+      </div>
+      <p class="modal-note" id="installNote">Your browser will show an install prompt.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
